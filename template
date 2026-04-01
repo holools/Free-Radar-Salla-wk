@@ -1,0 +1,231 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "salla-review-webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        48,
+        352
+      ],
+      "id": "f7bf5f7f-8699-4629-a117-e3f1a17efbe1",
+      "name": "Review Webhook"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        320
+      ],
+      "id": "34dbbe37-a79d-42a5-8549-fb2a0cda991f",
+      "name": "Send Telegram Notification"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{$json.body.event}}",
+              "rightValue": "=review.added",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "id": "71c09dd4-83f0-4cd5-990d-aedac06d3a2a"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9636e8c1-204a-4951-98cc-70a827906a92",
+      "name": "Validate Event",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        320,
+        352
+      ],
+      "typeVersion": 2.3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "055756c1-95c3-46a1-a752-8b4babc9826f",
+              "leftValue": "={{ $json.body.data.rating }}",
+              "rightValue": 2,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        528,
+        336
+      ],
+      "id": "6f549971-1499-415b-9d49-53cc14bf5a9b",
+      "name": "Classify Rating"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "59435faf-0038-46b9-a1bf-66376c6a7ca4",
+              "name": "text",
+              "value": "=✅ تقييم إيجابي جديد\n\n\"{{ $json.body.data.content }}\"\n\nالتقييم: {{ '⭐'.repeat(Number($json.body.data.rating)) }} ({{ $json.body.data.rating }}/5)\nالمنتج: {{ $json.body.data.product.name }}\n\nلا تنسى الرد عليه لتحسين تجربة عميلك\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        432
+      ],
+      "id": "837fc03d-2b7a-42eb-af40-509728cfeae5",
+      "name": "Positive Message"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ef129754-cd80-4d89-b4c2-aa34bcdd134c",
+              "name": "text",
+              "value": "=⚠️ تقييم سلبي جديد\n\n\"{{ $json.body.data.content }}\"\n\nالتقييم: {{ '⭐'.repeat(Number($json.body.data.rating)) }} ({{ $json.body.data.rating }}/5)\nالمنتج: {{ $json.body.data.product.name }}\n\n⚡ يفضل التواصل مع العميل فورا\n\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        224
+      ],
+      "id": "52e0571d-1ce2-4459-a90f-aae62322f66b",
+      "name": "Negative Message"
+    },
+    {
+      "parameters": {
+        "content": "## ⭐ Salla Free Rating template ⭐ \n\n\n## هذا القالب من تطوير قناة [حلول المتاجر](https://youtube.com/@HoloolStore)\n**ملاحظة:** هذا القالب متاح للعامة، ويعتبر نسخة مجانية من قالب رادار تقييمات سلة الاحترافي، حيث هذا الأخير مخصص لمشتركي مجتمع حلول المتاجر الرسمي (العضويات المدفوعة فقط).\n\n## تواصل معنا: holoolpro@gmail.com",
+        "height": 224,
+        "width": 640
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "dc20bc2f-4b34-4009-8ae4-491af21b5670",
+      "name": "Sticky Note"
+    }
+  ],
+  "connections": {
+    "Review Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Event": {
+      "main": [
+        [
+          {
+            "node": "Classify Rating",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Rating": {
+      "main": [
+        [
+          {
+            "node": "Negative Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Positive Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Positive Message": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Negative Message": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    
+  }
+}
